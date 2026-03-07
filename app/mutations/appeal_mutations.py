@@ -29,7 +29,7 @@ class FileAppeal(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, input):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         violation = (
             db.query(models.Violation)
@@ -107,7 +107,7 @@ class ProcessAppeal(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, id, decision):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         if decision not in VALID_APPEAL_DECISIONS:
             return ProcessAppeal(

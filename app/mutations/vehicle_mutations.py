@@ -26,7 +26,7 @@ class CreateVehicle(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, input):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         existing = (
             db.query(models.Vehicle)
@@ -67,7 +67,7 @@ class UpdateVehicle(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, id, input):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         vehicle = db.query(models.Vehicle).filter(models.Vehicle.id == id).first()
         if not vehicle:
@@ -112,7 +112,7 @@ class DeleteVehicle(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         vehicle = db.query(models.Vehicle).filter(models.Vehicle.id == id).first()
         if not vehicle:

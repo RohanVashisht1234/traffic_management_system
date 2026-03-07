@@ -1,8 +1,12 @@
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import uvicorn
-from fastapi import FastAPI
-from fastapi.requests import Request
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
-from starlette_graphene3 import GraphQL, make_graphiql_handler
+from starlette_graphene3 import GraphQLApp
 
 from app.database import SessionLocal, init_db
 from app.schema import schema
@@ -21,24 +25,46 @@ async def db_session_middleware(request: Request, call_next):
     return response
 
 
-def get_context(request: Request) -> dict:
-    return {"request": request, "db": request.state.db}
-
-
 @app.get("/", response_class=HTMLResponse)
 async def index():
     return (
         "<h2>Smart Traffic Violation Management System</h2>"
-        "<p>Visit <a href='/graphql'>/graphql</a> to open GraphiQL explorer.</p>"
+        "<p>Visit <a href='/graphiql'>/graphiql</a> to open GraphiQL explorer.</p>"
     )
 
 
-app.mount("/graphql", GraphQL(schema, context_value=get_context, on_get=make_graphiql_handler()))
+@app.get("/graphiql", response_class=HTMLResponse)
+async def graphiql():
+    return HTMLResponse("""<!DOCTYPE html>
+<html>
+<head>
+  <title>GraphiQL</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://unpkg.com/graphiql@3/graphiql.min.css" rel="stylesheet" />
+</head>
+<body style="margin:0">
+  <div id="graphiql" style="height:100vh"></div>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/graphiql@3/graphiql.min.js"></script>
+  <script>
+    const fetcher = GraphiQL.createFetcher({ url: "/graphql" });
+    ReactDOM.createRoot(document.getElementById("graphiql")).render(
+      React.createElement(GraphiQL, { fetcher })
+    );
+  </script>
+</body>
+</html>""")
+
+
+# /graphql is exclusively owned by GraphQLApp - no competing GET route
+app.mount("/graphql", GraphQLApp(schema=schema))
 
 
 if __name__ == "__main__":
     init_db()
     print("Database initialized.")
     print("Starting Traffic Violation API on http://127.0.0.1:8000")
-    print("GraphiQL explorer: http://127.0.0.1:8000/graphql")
+    print("GraphiQL explorer: http://127.0.0.1:8000/graphiql")
     uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

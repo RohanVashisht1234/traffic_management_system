@@ -126,15 +126,15 @@ class Query(graphene.ObjectType):
     # =======================================================================
 
     def resolve_all_vehicles(root, info):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Vehicle).all()
 
     def resolve_vehicle(root, info, id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Vehicle).filter(models.Vehicle.id == id).first()
 
     def resolve_vehicle_by_registration(root, info, registration_number):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Vehicle)
             .filter(models.Vehicle.registration_number == registration_number)
@@ -146,15 +146,15 @@ class Query(graphene.ObjectType):
     # =======================================================================
 
     def resolve_all_officers(root, info):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Officer).all()
 
     def resolve_officer(root, info, id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Officer).filter(models.Officer.id == id).first()
 
     def resolve_officer_by_badge(root, info, badge_number):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Officer)
             .filter(models.Officer.badge_number == badge_number)
@@ -166,15 +166,15 @@ class Query(graphene.ObjectType):
     # =======================================================================
 
     def resolve_all_violations(root, info):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Violation).all()
 
     def resolve_violation(root, info, id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Violation).filter(models.Violation.id == id).first()
 
     def resolve_violations_by_vehicle(root, info, vehicle_id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Violation)
             .filter(models.Violation.vehicle_id == vehicle_id)
@@ -182,7 +182,7 @@ class Query(graphene.ObjectType):
         )
 
     def resolve_violations_by_status(root, info, status):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Violation)
             .filter(models.Violation.status == status)
@@ -190,7 +190,7 @@ class Query(graphene.ObjectType):
         )
 
     def resolve_violations_by_officer(root, info, officer_id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Violation)
             .filter(models.Violation.officer_id == officer_id)
@@ -198,7 +198,7 @@ class Query(graphene.ObjectType):
         )
 
     def resolve_violations_by_type(root, info, type):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Violation)
             .filter(models.Violation.type.ilike(f"%{type}%"))
@@ -210,15 +210,15 @@ class Query(graphene.ObjectType):
     # =======================================================================
 
     def resolve_all_payments(root, info):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Payment).all()
 
     def resolve_payment(root, info, id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Payment).filter(models.Payment.id == id).first()
 
     def resolve_payments_by_violation(root, info, violation_id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Payment)
             .filter(models.Payment.violation_id == violation_id)
@@ -226,7 +226,7 @@ class Query(graphene.ObjectType):
         )
 
     def resolve_payments_by_status(root, info, status):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Payment)
             .filter(models.Payment.status == status)
@@ -238,15 +238,15 @@ class Query(graphene.ObjectType):
     # =======================================================================
 
     def resolve_all_appeals(root, info):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Appeal).all()
 
     def resolve_appeal(root, info, id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return db.query(models.Appeal).filter(models.Appeal.id == id).first()
 
     def resolve_appeals_by_status(root, info, status):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Appeal)
             .filter(models.Appeal.status == status)
@@ -254,7 +254,7 @@ class Query(graphene.ObjectType):
         )
 
     def resolve_appeals_by_violation(root, info, violation_id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
         return (
             db.query(models.Appeal)
             .filter(models.Appeal.violation_id == violation_id)

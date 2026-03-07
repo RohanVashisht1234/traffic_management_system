@@ -57,7 +57,7 @@ class IssueViolation(graphene.Mutation):
     calculated_fine = graphene.Float(description="The fine amount that was applied.")
 
     def mutate(root, info, input):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         # -- Validate vehicle --------------------------------------------------
         vehicle = (
@@ -172,7 +172,7 @@ class UpdateViolationStatus(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, id, status):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         if status not in VALID_VIOLATION_STATUSES:
             return UpdateViolationStatus(
@@ -213,7 +213,7 @@ class AssignOfficerToViolation(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, violation_id, officer_id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         violation = (
             db.query(models.Violation)

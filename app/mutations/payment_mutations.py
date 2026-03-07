@@ -30,7 +30,7 @@ class MakePayment(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, input):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         violation = (
             db.query(models.Violation)
@@ -103,7 +103,7 @@ class UpdatePaymentStatus(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, id, status):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         if status not in VALID_PAYMENT_STATUSES:
             return UpdatePaymentStatus(

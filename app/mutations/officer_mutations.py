@@ -26,7 +26,7 @@ class CreateOfficer(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, input):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         existing = (
             db.query(models.Officer)
@@ -65,7 +65,7 @@ class UpdateOfficer(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, id, input):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         officer = db.query(models.Officer).filter(models.Officer.id == id).first()
         if not officer:
@@ -109,7 +109,7 @@ class DeleteOfficer(graphene.Mutation):
     message = graphene.String()
 
     def mutate(root, info, id):
-        db: Session = info.context["db"]
+        db: Session = info.context["request"].state.db
 
         officer = db.query(models.Officer).filter(models.Officer.id == id).first()
         if not officer:

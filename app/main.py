@@ -5,7 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
+from graphql import print_schema
 from starlette_graphene3 import GraphQLApp
 
 from app.database import SessionLocal, init_db
@@ -30,6 +31,7 @@ async def index():
     return (
         "<h2>Smart Traffic Violation Management System</h2>"
         "<p>Visit <a href='/graphiql'>/graphiql</a> to open GraphiQL explorer.</p>"
+        "<p>Download the schema SDL at <a href='/schema.graphql'>/schema.graphql</a>.</p>"
     )
 
 
@@ -56,6 +58,12 @@ async def graphiql():
   </script>
 </body>
 </html>""")
+
+
+# Serve the full GraphQL SDL (type definitions) as plain text.
+@app.get("/schema.graphql", response_class=PlainTextResponse)
+def graphql_schema_sdl():
+    return print_schema(schema.graphql_schema)
 
 
 # /graphql is exclusively owned by GraphQLApp - no competing GET route
